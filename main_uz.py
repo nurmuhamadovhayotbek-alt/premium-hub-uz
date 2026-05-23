@@ -1,10 +1,16 @@
 import asyncio
+import os
 from aiogram import Bot, Dispatcher, types, F
 from aiogram.filters import CommandStart
 from aiogram.utils.keyboard import InlineKeyboardBuilder
 
-# Новый токен для узбекского бота
-TOKEN = "8769835032:AAGG0dqjbrgZfv8Vi2K2hf2YBhGBKcxZLF0"
+# Бот автоматически берет токен из настроек Render
+TOKEN = os.getenv("BOT_TOKEN", "8769835032:AAGG0dqjbrgZfv8Vi2K2hf2YBhGBKcxZLF0")
+# Бот берет номера твоих карт из настроек Render
+UZ_CARD = os.getenv("CARD_NUMBER", "5614682112032943")
+VISA_CARD = os.getenv("VISA_CARD", "4023060246600372")
+# Владелец карты
+CARD_OWNER = "Nurmuhamadov.X"
 
 bot = Bot(token=TOKEN)
 dp = Dispatcher()
@@ -32,13 +38,33 @@ async def buy_prem(message: types.Message):
     builder.add(types.InlineKeyboardButton(text="💎 Premium 1 мес. — 40 000 сум", callback_data="buy_uz_1"))
     builder.add(types.InlineKeyboardButton(text="💎 Premium 1 год — 400 000 сум", callback_data="buy_uz_12"))
     builder.adjust(1)
-    await message.answer("Выберите срок подписки:", reply_markup=builder.as_markup())
+    await message.answer("Выберите срок подписки / Obuna muddatini tanlang:", reply_markup=builder.as_markup())
 
 # Ответ на нажатие кнопки "Premium 1 мес."
 @dp.callback_query(F.data == "buy_uz_1")
-async def process_buy(callback: types.CallbackQuery):
+async def process_buy_1(callback: types.CallbackQuery):
     await callback.message.answer(
-        "🎉 Тестовый заказ!\n\nВы выбрали подписку на 1 месяц за 40 000 сум.\n\n(В следующих шагах мы подключим сюда настоящую оплату через Click или Payme)."
+        f"🛍️ **Заказ: Telegram Premium 1 месяц**\n\n"
+        f"💰 Стоимость: **40 000 сум**\n\n"
+        f"💳 Для оплаты переведите ровно **40 000 сум** на одну из карт:\n"
+        f"🇺🇿 **Uzcard/Humo:** `{UZ_CARD}`\n"
+        f"💳 **Visa:** `{VISA_CARD}`\n"
+        f"👤 Получатель: **{CARD_OWNER}**\n\n"
+        f"👉 После перевода отправьте чек об оплате администратору в раздел **ℹ️ Поддержка**."
+    )
+    await callback.answer()
+
+# Ответ на нажатие кнопки "Premium 1 год"
+@dp.callback_query(F.data == "buy_uz_12")
+async def process_buy_12(callback: types.CallbackQuery):
+    await callback.message.answer(
+        f"🛍️ **Заказ: Telegram Premium 1 год**\n\n"
+        f"💰 Стоимость: **400 000 сум**\n\n"
+        f"💳 Для оплаты переведите ровно **400 000 сум** на одну из карт:\n"
+        f"🇺🇿 **Uzcard/Humo:** `{UZ_CARD}`\n"
+        f"💳 **Visa:** `{VISA_CARD}`\n"
+        f"👤 Получатель: **{CARD_OWNER}**\n\n"
+        f"👉 После перевода отправьте чек об оплате администратору в раздел **ℹ️ Поддержка**."
     )
     await callback.answer()
 
@@ -50,7 +76,7 @@ async def profile_cmd(message: types.Message):
 # Ответ на кнопку "Поддержка"
 @dp.message(F.text == "ℹ️ Поддержка")
 async def support_cmd(message: types.Message):
-    await message.answer("👨‍💻 Связь с администратором: @твой_юзернейм")
+    await message.answer("👨‍💻 Связь с администратором для отправки чеков: @nurmuham_medov_1")
 
 async def main():
     print("Узбекский бот успешно запущен!")
